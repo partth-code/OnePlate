@@ -1,7 +1,12 @@
 import React from "react";
 import "./Order.css"
 
-const Order = ()=>{
+
+interface OrderProps{
+    url:string;
+}
+
+const Order = ({url}:OrderProps)=>{
     return(
         <div>
 
