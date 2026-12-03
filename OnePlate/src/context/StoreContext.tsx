@@ -5,7 +5,7 @@ type StoreContextProviderProps = {
     children: ReactNode;
 };
 
-type FoodItem = {
+export type FoodItem = {
     _id: string;
     name: string;
     price: number;
