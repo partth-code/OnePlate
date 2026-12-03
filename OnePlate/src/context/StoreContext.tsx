@@ -1,13 +1,24 @@
+import axios from "axios";
 import {  createContext , useContext, useEffect, useState, type ReactNode} from "react";
-import { food_list } from "../assets/assets";
-
+ 
 type StoreContextProviderProps = {
     children: ReactNode;
 };
 
+type FoodItem = {
+    _id: string;
+    name: string;
+    price: number;
+    description: string;
+    image: string;
+    category: string;
+};
+
 type StoreContextType = {
-    food_list: typeof food_list;
-    cartItems: Record<string,number>;
+     cartItems: Record<string,number>;
+    url:string;
+    token:String;
+    setToken:React.Dispatch<React.SetStateAction<string>>;
     setCartItems: React.Dispatch<
     React.SetStateAction<Record<string,number>>>;
    
@@ -22,6 +33,9 @@ export const StoreContext = createContext<StoreContextType | null>(null);
 const StoreContextProvider = ({children}:StoreContextProviderProps) => {
 
     const [cartItems,setCartItems] = useState<Record<string,number>>({});
+    const url=  "http://localhost:4000";
+    const [token,setToken]  = useState("");
+    const [food_list,setFoodList] = useState<FoodItem[]>([])
 
     const addToCart = (itemId:string) => {
         if(!cartItems[itemId]){
@@ -50,14 +64,32 @@ const StoreContextProvider = ({children}:StoreContextProviderProps) => {
         return totalAmount;
     }
 
+    const fetchFoodList = async () =>{
+        const response = await axios.get(url+"/api/food/list");
+        setFoodList(response.data.data);
+    }
+
+    useEffect(() =>{
+        
+        async function loadData() {
+            await fetchFoodList();
+            if(localStorage.getItem("token")){
+            setToken(localStorage.getItem("token") ?? "");
+        }
+        }
+        loadData();
+    },[])
+
 
     const contextValue: StoreContextType = {
-        food_list,
-        cartItems,
+         cartItems,
         setCartItems,
         addToCart,
         removeFromCart,
-        getTotalCartAmount
+        getTotalCartAmount,
+        url,
+        token,
+        setToken
     };
     return(
         <StoreContext.Provider value={contextValue}>
