@@ -9,7 +9,7 @@ type FoodDisplayProrps = {
 }
 const FoodDisplay = ({category}:FoodDisplayProrps) => {
 
-    const {food_list}  = useStore();
+    const {food_list,url}  = useStore();
     return (
         <div className='food-display' id='food-display'>
             <h2>Top dishes near you</h2>
@@ -19,7 +19,7 @@ const FoodDisplay = ({category}:FoodDisplayProrps) => {
                     if(category==="All" || category===item.category){
 
                         return (
-                            <FoodItem key={index} id={item._id} name={item.name} description={item.description} price={item.price} image={item.image} />
+                            <FoodItem key={index} id={item._id} name={item.name} description={item.description} price={item.price} image={item.image} url={url}/>
                         )
                     }
                 })}

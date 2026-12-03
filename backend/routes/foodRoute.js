@@ -21,7 +21,4 @@ foodRouter.get("/list",listFood)
 foodRouter.get("/remove",removefood);
 
 
-
-
-
 export default foodRouter;

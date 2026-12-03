@@ -9,15 +9,16 @@ type FoodItemProps = ({
     price:number;
     description:string;
     image:string;
+    url:string;
 })
 
-const FoodItem = ({id,name,price,description,image}:FoodItemProps) => {
+const FoodItem = ({id,name,price,description,image,url}:FoodItemProps) => {
 
     const {cartItems,addToCart,removeFromCart} = useStore();
     return(
         <div className="food-item">
             <div className="food-item-img-container">
-                <img className="food-item-image" src={image} alt="" />
+                <img className="food-item-image" src={url+"/images/"+image} alt="" />
                 {
                     
                     !cartItems[id]?<img className='add' onClick={()=>addToCart(id)} src={assets.add_icon_white} alt=""/>
