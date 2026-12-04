@@ -29,7 +29,7 @@ app.use("/api/cart",cartRouter)
 app.use("/api/order",orderRouter)
 
 app.get("/",(req,res)=>{
-    res.set("API Working")
+    res.send("API Working")
 })
 
 

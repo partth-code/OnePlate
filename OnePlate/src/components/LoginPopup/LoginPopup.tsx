@@ -39,9 +39,9 @@ const LoginPopup = ({setShowLogin}:LoginPopupProps) =>{
             newUrl += "/api/user/register"
         }
 
-        const response  = await axios.post(newUrl,data);
+        try {
+            const response  = await axios.post(newUrl,data);
 
- 
             if(response.data.success){
                 setToken(response.data.token);
                 localStorage.setItem("token",response.data.token);
@@ -50,8 +50,10 @@ const LoginPopup = ({setShowLogin}:LoginPopupProps) =>{
             else{
                 alert(response.data.message)
             }
-
-        
+        } catch (error) {
+            console.error("Unable to submit login request", error);
+            alert("Unable to connect to the server. Please try again.");
+        }
 
 
     }

@@ -1,35 +1,33 @@
-import React, { useContext, useEffect } from 'react'
+import { useEffect } from 'react'
+import axios from 'axios'
 import './Verify.css'
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { StoreContext } from '../context/StoreContext';
+import { useStore } from '../hooks/useStore';
 
 const Verify = () => {
-    const  [searchParams,setSearchParams] = useSearchParams();
+    const [searchParams] = useSearchParams();
     const success = searchParams.get("success")
     const orderId = searchParams.get("orderId")
-    const context = useContext(StoreContext);
-    if (context){
-        const {url} = context;
-    }
-
+    const {url} = useStore();
     const navigate = useNavigate();
 
-
-    const verifyPayment = async () =>{
-
-        const response = await axios.post(url+"/api/order/verify",{success,orderId})
-        if (response.data.success){
-
+    useEffect(() => {
+        const verifyPayment = async () => {
+            if (!orderId || !success) {
+                navigate("/");
+                return;
+            }
+            try {
+                const sessionId = searchParams.get("session_id");
+                const response = await axios.post(`${url}/api/order/verify`, {success, orderId, sessionId});
+                navigate(response.data.success ? "/myorders" : "/");
+            } catch (error) {
+                console.error("Unable to verify payment", error);
+                navigate("/");
+            }
         }
-        else{
-            navigate("/")
-        }
-
-    }
-
-    useEffect(()=>{
-        verifyPayment();
-    },[])
+        void verifyPayment();
+    }, [navigate, orderId, searchParams, success, url]);
     
   return (
     <div className='verify'>

@@ -1,4 +1,3 @@
-import React from "react";
 import "./FoodItem.css";
 import { assets } from "../../assets/assets";
 import { useStore } from "../../hooks/useStore";

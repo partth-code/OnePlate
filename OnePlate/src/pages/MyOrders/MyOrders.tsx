@@ -1,25 +1,37 @@
-import React, { useContext, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import "./MyOrders.css"
-import { StoreContext } from '../../context/StoreContext'
 import { useStore } from '../../hooks/useStore'
 import axios from 'axios'
 import { assets } from '../../assets/assets'
 
+type OrderItem = {
+    name: string;
+    quantity: number;
+};
+
+type Order = {
+    items: OrderItem[];
+    amount: number;
+    status: string;
+};
+
 const MyOrders = () => {
 
     const {url,token} = useStore();
-    const [data,setData] = useState([]);
+    const [data,setData] = useState<Order[]>([]);
 
-    const fetchOrders = async () =>{
-        const response = await axios.post(url+"/api/order/userorders",{},{headers:{token}})
-        setData(response.data.data);
-    }
+    const fetchOrders = useCallback(async () => {
+        const response = await axios.post(`${url}/api/order/userOrders`, {}, {headers:{token}});
+        if (response.data.success) {
+            setData(response.data.data);
+        }
+    }, [token, url]);
 
     useEffect(()=>{
         if(token){
-            fetchOrders();
+            void fetchOrders();
         }
-    },[token])
+    }, [token, fetchOrders])
   
     return (
     <div className='my-orders'>
@@ -33,9 +45,7 @@ const MyOrders = () => {
                             if(index === order.items.length-1){
                                 return item.name + " x "+item.quantity
                             }
-                            else{
-                                return item.name + " x "+item.quantiy+" , "
-                            }
+                            return item.name + " x "+item.quantity+" , "
                         })}</p>
                         <p>${order.amount}.00</p>
                         <p>Items: {order.items.length}</p>

@@ -1,5 +1,5 @@
 import axios from "axios";
-import {  createContext , useContext, useEffect, useState, type ReactNode} from "react";
+import { createContext, useEffect, useState, type ReactNode} from "react";
  
 type StoreContextProviderProps = {
     children: ReactNode;
@@ -74,6 +74,9 @@ const StoreContextProvider = ({children}:StoreContextProviderProps) => {
     
     const fetchFoodList = async () =>{
         const response = await axios.get(url+"/api/food/list");
+        if (!response.data.success) {
+            throw new Error(response.data.message || "Unable to load food list");
+        }
         setFoodList(response.data.data);
     }
     
@@ -84,28 +87,33 @@ const StoreContextProvider = ({children}:StoreContextProviderProps) => {
         { headers: { token } }
     );
 
-    console.log("Cart API response:", response.data);
-
     if (response.data.cartData) {
         setCartItems(response.data.cartData);
     } else {
-        console.error("cartData is missing from API response");
+        throw new Error("Cart API response did not include cart data");
     }
 };
 
     useEffect(() =>{
         
         async function loadData() {
-            await fetchFoodList();
-            if(localStorage.getItem("token")){
-            setToken(localStorage.getItem("token") ?? "");
-            const token = localStorage.getItem("token"); 
-            if(token) {
+            try {
+                await fetchFoodList();
+            } catch (error) {
+                console.error("Unable to load food list", error);
+            }
+
+            const token = localStorage.getItem("token");
+            if (token) {
+                setToken(token);
+                try {
                 await loadCartData(token);
-            }   
+                } catch (error) {
+                    console.error("Unable to load cart", error);
+                }
+            }
         }
-        }
-        loadData();
+        void loadData();
     },[])
 
 

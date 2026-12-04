@@ -1,4 +1,3 @@
-import React from 'react'
 import "./Cart.css"
 import { useStore } from '../../hooks/useStore'
 import { useNavigate } from 'react-router-dom';
@@ -22,7 +21,7 @@ const Cart = () => {
         </div>
         <br />
         <hr />
-        {food_list.map((item,index)=>{
+        {food_list.map((item)=>{
             if(cartItems[item._id]>0){
               return(
                 <>

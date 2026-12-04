@@ -1,10 +1,14 @@
 import foodModel from "../model/foodModel.js";
 import fs from 'fs';
+import path from 'path';
 
 
 // Add food item
 
 const addFood = async (req,res) =>{
+    if (!req.file) {
+        return res.status(400).json({success:false,message:"Image is required"});
+    }
     let image_filename = `${req.file.filename}`;
 
     const food = new foodModel({
@@ -44,9 +48,17 @@ const removefood = async(req,res) =>{
 
     try {
         const food =  await foodModel.findById(req.body.id);
-        fs.unlink(`uploads\${food.image}`,()=>{})
+        if (!food) {
+            return res.status(404).json({success:false,message:"Food item not found"});
+        }
 
         await foodModel.findByIdAndDelete(req.body.id);
+        const imagePath = path.join(process.cwd(), "uploads", path.basename(food.image));
+        fs.unlink(imagePath, (error) => {
+            if (error && error.code !== "ENOENT") {
+                console.error("Unable to remove food image", error);
+            }
+        });
         res.json({"success":true , "message":"Food Removed"})
     } catch (error) {
         console.log(error);

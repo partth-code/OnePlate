@@ -1,4 +1,3 @@
-import React from 'react';
 import "./FoodDisplay.css"
 import { useStore } from '../../hooks/useStore';
 import FoodItem from '../FoodItem/FoodItem';

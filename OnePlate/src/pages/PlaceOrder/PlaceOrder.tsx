@@ -3,6 +3,7 @@ import "./PlaceOrder.css";
 import { useStore } from '../../hooks/useStore';
 import type { FoodItem} from '../../context/StoreContext.tsx';
 import axios from 'axios';
+import { useNavigate } from 'react-router-dom';
 
 type OrderItem = FoodItem & {
   quantity: number;
@@ -11,6 +12,7 @@ type OrderItem = FoodItem & {
 const PlaceOrder = () => {
 
   const {getTotalCartAmount,token,food_list,cartItems,url} = useStore();
+  const navigate = useNavigate();
 
   const [data,setData] = useState({
     firstName:"",
@@ -30,7 +32,7 @@ const PlaceOrder = () => {
     setData(data=>({...data,[name]:value}))
   }
 
- const placeOrder = async (event:React.SubmitEvent<HTMLFormElement>)=>{
+ const placeOrder = async (event:React.FormEvent<HTMLFormElement>)=>{
     event.preventDefault();
 
     const orderItems:OrderItem[] = [];
@@ -64,7 +66,7 @@ const PlaceOrder = () => {
     else if(getTotalCartAmount()===0){
       navigate('/cart')
     }
-  },[token])
+  }, [cartItems, getTotalCartAmount, navigate, token])
 
   return (
     <form onSubmit={placeOrder} className='place-order'>

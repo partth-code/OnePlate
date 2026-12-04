@@ -1,4 +1,3 @@
-import React from 'react';
 import NavBar from './components/NavBar/Navbar';
 import SideBar from './components/Sidebar/Sidebar';
 import { Routes,Route } from 'react-router-dom';
